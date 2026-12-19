@@ -54,6 +54,7 @@ class _BoardState extends State<Board> {
 
   @override
   Widget build(BuildContext context) {
+    final count = tasks.where((task) => task.done).length;
     final visible = tasks.where((task) => !pendingOnly || !task.done);
     return Scaffold(
       body: SafeArea(
@@ -79,6 +80,39 @@ class _BoardState extends State<Board> {
                   style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xff213493),
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Lab progress',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                      Text(
+                        '$count of ${tasks.length} complete',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 23,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      LinearProgressIndicator(
+                        value: tasks.isEmpty ? 0 : count / tasks.length,
+                        color: const Color(0xff7bf2ce),
+                        backgroundColor: Colors.white24,
+                        minHeight: 8,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ],
+                  ),
+                ),
                 Row(
                   children: [
                     Expanded(
