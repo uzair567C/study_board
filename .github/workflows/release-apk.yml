@@ -2,13 +2,22 @@ name: Publish Android APK
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to build and publish
+        required: true
+        type: string
 permissions:
   contents: write
 jobs:
   apk:
+    if: startsWith(inputs.release_tag || github.ref_name, 'v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.release_tag || github.ref_name }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -19,9 +28,10 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter test
       - name: Install the Android NDK required by Flutter
-        run: sdkmanager "ndk;28.2.13676358"
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358"'
       - run: flutter build apk --release
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
           fail_on_unmatched_files: true
           files: build/app/outputs/flutter-apk/app-release.apk
